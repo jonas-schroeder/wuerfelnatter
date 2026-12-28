@@ -1,6 +1,7 @@
 use std::{
     io::{Read, Write},
-    net::{self, TcpStream},
+    net,
+    sync::{Arc, RwLock},
 };
 
 const COMMAND_LENGTH: usize = "PX 9999 9999 ffaabb\n".len();
@@ -18,10 +19,6 @@ pub fn paint_rect(offset: (u32, u32), width: u32, height: u32, color: u32) -> Ve
         }
     }
     res
-}
-
-pub fn send_buffer(buf: &[u8], socket: &mut TcpStream) {
-    socket.write_all(buf).unwrap();
 }
 
 pub fn simple_read_px() {
@@ -48,4 +45,27 @@ pub fn make_buffer(pixel: &[Pixel]) -> Vec<u8> {
     }
 
     res
+}
+
+pub fn send_pixels(pixels: Arc<RwLock<Arc<Box<[u8]>>>>, num_threads: usize) {
+    let work = || {
+        loop {
+            let mut socket = loop {
+                if let Ok(socket) = net::TcpStream::connect("flood.c3pixelflut.de:1337") {
+                    break socket;
+                }
+            };
+
+            loop {
+                let pixel_content = { pixels.read().unwrap().clone() };
+                if let Err(e) = socket.write_all(pixel_content.as_ref()) {}
+            }
+        }
+    };
+
+    std::thread::scope(|s| {
+        for _ in 0..num_threads {
+            s.spawn(work);
+        }
+    });
 }
