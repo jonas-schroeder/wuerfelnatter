@@ -1,3 +1,4 @@
+mod natter;
 mod output;
 
 use std::sync::{Arc, RwLock};
