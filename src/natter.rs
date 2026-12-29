@@ -17,9 +17,9 @@ pub struct Apple {
 
 // TODO remove heading and voerwrite add traits
 #[derive(Debug, Clone, Add, Eq, PartialEq)]
-struct Coordinate {
-    x: u8,
-    y: u8,
+pub struct Coordinate {
+    pub x: u8,
+    pub y: u8,
 }
 impl Rem for Coordinate {
     type Output = Self;
@@ -217,6 +217,7 @@ impl Direction {
         }
     }
 }
+#[derive(Debug)]
 pub struct GameSettings {
     pub bounds: Coordinate,
     natter_init_length: usize,
