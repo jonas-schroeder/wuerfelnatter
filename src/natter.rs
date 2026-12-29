@@ -2,7 +2,7 @@ use crate::output::{Pixel, paint_asset, paint_rect};
 use derive_more::{Add, AddAssign};
 use rand::{self, RngExt, rng};
 use std::collections::VecDeque;
-use std::ops::{Add, Rem};
+use std::ops::{Add, Rem, Sub};
 //TODO s segment and apple the same?
 struct Segment {
     coord: Coordinate,
@@ -12,6 +12,8 @@ struct Apple {
     //Add asset path?
     coord: Coordinate,
 }
+
+// TODO remove heading and voerwrite add traits
 #[derive(Clone, Add, Eq, PartialEq, AddAssign)]
 struct Coordinate {
     x: u8,
@@ -27,14 +29,25 @@ impl Rem for Coordinate {
         }
     }
 }
-impl Add<Heading> for Coordinate {
+impl Add<Direction> for Coordinate {
     type Output = Self;
 
-    fn add(self, heading: Heading) -> Self {
+    fn add(self, direction: Direction) -> Self {
         Self {
             // i16 because i8 has half the abs value range
-            x: (self.x as i16 + heading.x as i16) as u8,
-            y: (self.y as i16 + heading.y as i16) as u8,
+            x: (self.x as i16 + direction.to_heading().0 as i16) as u8,
+            y: (self.y as i16 + direction.to_heading().1 as i16) as u8,
+        }
+    }
+}
+impl Sub<Direction> for Coordinate {
+    type Output = Self;
+
+    fn sub(self, direction: Direction) -> Self {
+        Self {
+            // i16 because i8 has half the abs value range
+            x: (self.x as i16 - direction.to_heading().0 as i16) as u8,
+            y: (self.y as i16 - direction.to_heading().1 as i16) as u8,
         }
     }
 }
@@ -80,22 +93,12 @@ impl Game {
         for i in 0..res.game_settings.natter_init_length {
             let prev = &res.game_state.natter[i];
             res.game_state.natter.push_back(Segment {
-                coord: Coordinate {
-                    // use signum in case of heading with absolute value different than 1 or 0
-                    x: (prev.coord.x as i16
-                        - Heading::from_dir(&res.game_state.direction).x.signum() as i16)
-                        as u8,
-                    y: (prev.coord.y as i16
-                        - Heading::from_dir(&res.game_state.direction).y.signum() as i16)
-                        as u8,
-                },
+                coord: prev.coord.clone() - res.game_state.direction.clone(),
             });
         }
         res
     }
     pub fn do_step(&mut self) {
-        // TODO handle headings with abs>1
-
         // Add segment in movement direction (heading)
         self.game_state.natter.push_front(Segment {
             coord: (self
@@ -105,7 +108,7 @@ impl Game {
                 .expect("Natter is empty.")
                 .coord
                 .clone()
-                + Heading::from_dir(&self.game_state.direction))
+                + self.game_state.direction.clone())
                 % self.game_settings.bounds.clone(),
         });
         // Natter eats
@@ -148,7 +151,7 @@ impl Game {
         all_px
     }
 }
-
+#[derive(Clone)]
 enum Direction {
     LEFT,
     RIGHT,
@@ -162,20 +165,13 @@ impl Default for Direction {
     }
 }
 
-#[derive(Clone)]
-struct Heading {
-    x: i8,
-    y: i8,
-}
-
-impl Heading {
-    fn from_dir(direction: &Direction) -> Self {
-        // Coordinate origin is upper left
-        match direction {
-            Direction::LEFT => Self { x: -1, y: 0 },
-            Direction::RIGHT => Self { x: 1, y: 0 },
-            Direction::DOWN => Self { x: 0, y: 1 },
-            Direction::UP => Self { x: 0, y: -1 },
+impl Direction {
+    fn to_heading(&self) -> (i8, i8) {
+        match self {
+            Direction::LEFT => (-1, 0),
+            Direction::RIGHT => (1, 0),
+            Direction::DOWN => (0, 1),
+            Direction::UP => (0, -1),
         }
     }
 }
