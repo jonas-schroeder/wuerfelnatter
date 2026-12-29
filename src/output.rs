@@ -53,11 +53,19 @@ pub struct Pixel {
     pub rgb: u32,
 }
 
-pub fn make_buffer(pixel: &[Pixel]) -> Vec<u8> {
+pub fn make_buffer(pixel: &[Pixel], offset: (u32, u32)) -> Vec<u8> {
     let mut res = Vec::with_capacity(pixel.len() * COMMAND_LENGTH);
 
     for p in pixel {
-        let _ = res.write(format!("PX {} {} {:06x}\n", p.x_pos, p.y_pos, p.rgb).as_bytes());
+        let _ = res.write(
+            format!(
+                "PX {} {} {:06x}\n",
+                p.x_pos + offset.0,
+                p.y_pos + offset.1,
+                p.rgb
+            )
+            .as_bytes(),
+        );
     }
 
     res

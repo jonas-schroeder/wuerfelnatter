@@ -28,13 +28,8 @@ fn main() {
 
     enable_raw_mode().expect("Failed to enable raw mode");
 
-    let old_buffer = make_buffer(&paint_rect(
-        (161 + SCREEN_OFFSET.0, 161 + SCREEN_OFFSET.1),
-        161,
-        161,
-        0xACAB,
-    ))
-    .into_boxed_slice();
+    let old_buffer =
+        make_buffer(&paint_rect((161, 161), 161, 161, 0xACAB), SCREEN_OFFSET).into_boxed_slice();
     let buffer = Arc::new(RwLock::new(Arc::new(old_buffer)));
 
     let mut game = natter::Game::new();
@@ -77,7 +72,8 @@ fn main() {
                 };
                 game.do_step();
             }
-            let new_buffer = make_buffer(game.render()).into_boxed_slice();
+            let new_buffer =
+                make_buffer(&game.render().into_boxed_slice(), SCREEN_OFFSET).into_boxed_slice();
 
             {
                 *buffer.write().expect("Pixel buffer is poisoned on write") = Arc::new(new_buffer);
