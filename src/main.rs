@@ -70,9 +70,9 @@ fn main() {
                         break;
                     }
                 };
-                game.do_step();
             }
-            println!("{:?}", &game.render());
+            game.do_step();
+            println!("{:?}\r", &game.game_state);
             let new_buffer =
                 make_buffer(&game.render().into_boxed_slice(), SCREEN_OFFSET).into_boxed_slice();
 
