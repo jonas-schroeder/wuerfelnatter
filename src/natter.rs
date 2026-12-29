@@ -131,6 +131,14 @@ impl Game {
             self.game_state.natter.pop_back();
         }
     }
+    pub fn update_dir(&mut self, new_dir: Direction) {
+        if self.game_state.direction == new_dir || self.game_state.direction.opposite() == new_dir {
+            return;
+        }
+
+        self.game_state.direction = new_dir;
+    }
+    // TODO snake collisio check
     pub fn render(&self) -> Vec<Pixel> {
         let mut all_px: Vec<Pixel> = Vec::new();
 
@@ -157,7 +165,7 @@ impl Game {
         all_px
     }
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Direction {
     LEFT,
     RIGHT,
@@ -178,6 +186,14 @@ impl Direction {
             Direction::RIGHT => (1, 0),
             Direction::DOWN => (0, 1),
             Direction::UP => (0, -1),
+        }
+    }
+    fn opposite(&self) -> Self {
+        match self {
+            Self::LEFT => Self::RIGHT,
+            Self::RIGHT => Self::LEFT,
+            Self::UP => Self::DOWN,
+            Self::DOWN => Self::UP,
         }
     }
 }
