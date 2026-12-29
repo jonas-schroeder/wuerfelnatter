@@ -1,6 +1,6 @@
 use std::{
     io::{Read, Write},
-    net,
+    net, path,
     sync::{Arc, RwLock, atomic::AtomicBool},
 };
 
@@ -18,6 +18,32 @@ pub fn paint_rect(offset: (u32, u32), width: u32, height: u32, color: u32) -> Ve
             });
         }
     }
+    res
+}
+pub fn paint_asset(offset: (u32, u32), filename: &str) -> Vec<Pixel> {
+    let path = path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("assets")
+        .join(filename);
+
+    let img = image::open(path).expect("Failed to load image").to_rgba8();
+
+    let mut res = Vec::with_capacity((img.width() * img.height()) as usize);
+
+    for (x, y, pixel) in img.enumerate_pixels() {
+        let [r, g, b, a] = pixel.0;
+
+        // invisible
+        if a == 0 {
+            continue;
+        }
+
+        res.push(Pixel {
+            x_pos: offset.0 + x,
+            y_pos: offset.1 + y,
+            rgb: ((r as u32) << 16) | ((g as u32) << 8) | (b as u32),
+        });
+    }
+
     res
 }
 
