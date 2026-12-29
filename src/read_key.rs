@@ -9,6 +9,8 @@ pub enum KeyPress {
     Down,
     Left,
     Right,
+    ScaleUp,
+    ScaleDown,
     Exit,
 }
 
@@ -40,6 +42,8 @@ pub fn last_key_channel(termination_flag: Arc<AtomicBool>) -> Receiver<KeyPress>
                 b'k' => KeyPress::Up,
                 b'l' => KeyPress::Right,
                 b'q' => KeyPress::Exit,
+                b'u' => KeyPress::ScaleUp,
+                b'd' => KeyPress::ScaleDown,
                 _ => {
                     continue;
                 }

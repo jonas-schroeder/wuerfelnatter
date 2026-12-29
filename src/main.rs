@@ -52,17 +52,29 @@ fn main() {
             while let Ok(key) = key_receiver.try_recv() {
                 println!("{:?}\r", key);
                 use natter::Direction;
-                let direction = match key {
-                    KeyPress::Up => Direction::UP,
-                    KeyPress::Down => Direction::DOWN,
-                    KeyPress::Left => Direction::LEFT,
-                    KeyPress::Right => Direction::RIGHT,
+                match key {
+                    KeyPress::Up => game.game_state.direction = Direction::UP,
+                    KeyPress::Down => game.game_state.direction = Direction::DOWN,
+                    KeyPress::Left => game.game_state.direction = Direction::LEFT,
+                    KeyPress::Right => game.game_state.direction = Direction::RIGHT,
+                    KeyPress::ScaleUp => {
+                        let new_scaling = game.game_settings.grid_size as u16 + 1;
+                        if new_scaling <= 255 {
+                            game.game_settings.grid_size = new_scaling as u8;
+                        }
+                    }
+                    KeyPress::ScaleDown => {
+                        let new_scaling = game.game_settings.grid_size as i16 - 1;
+                        if new_scaling >= 1 {
+                            game.game_settings.grid_size = new_scaling as u8;
+                        }
+                    }
+
                     KeyPress::Exit => {
                         termination_flag.store(true, std::sync::atomic::Ordering::SeqCst);
                         break;
                     }
                 };
-                game.game_state.direction = direction;
                 game.do_step();
             }
             let new_buffer = make_buffer(game.render()).into_boxed_slice();
