@@ -3,4 +3,6 @@
 
 ## TODO:
 
-- congestion control: bbr
+- [x] congestion control: bbr
+- [ ] tastatur
+- [ ] multi client
