@@ -16,10 +16,10 @@ pub struct Apple {
 }
 
 // TODO remove heading and voerwrite add traits
-#[derive(Debug, Clone, Add, Eq, PartialEq, AddAssign)]
-pub struct Coordinate {
-    pub x: u8,
-    pub y: u8,
+#[derive(Debug, Clone, Add, Eq, PartialEq)]
+struct Coordinate {
+    x: u8,
+    y: u8,
 }
 impl Rem for Coordinate {
     type Output = Self;
@@ -31,27 +31,40 @@ impl Rem for Coordinate {
         }
     }
 }
-impl Add<Direction> for Coordinate {
-    type Output = Self;
+// impl Coordinate {
+//     fn add_in_bounds(self, other: Self, bounds: Coordinate) -> Self {
+//         (self + other) % bounds
+//     }
 
-    fn add(self, direction: Direction) -> Self {
-        Self {
-            // i16 because i8 has half the abs value range
-            x: (self.x as i16 + direction.to_heading().0 as i16) as u8,
-            y: (self.y as i16 + direction.to_heading().1 as i16) as u8,
-        }
+// impl Add<Direction> for Coordinate {
+//     type Output = Self;
+
+//     fn add(self, direction: Direction) -> Self {
+//         Self {
+//             // i16 because i8 has half the abs value range
+//             x: (self.x as i16 + direction.to_heading().0 as i16) as u8,
+//             y: (self.y as i16 + direction.to_heading().1 as i16) as u8,
+//         }
+//     }
+// }
+
+fn add_coord_dir_in_bounds(
+    coord: Coordinate,
+    direction: Direction,
+    bounds: Coordinate,
+) -> Coordinate {
+    Coordinate {
+        // i16 because i8 has half the abs value range
+        x: ((coord.x as i16 + direction.to_heading().0 as i16).rem_euclid(bounds.x as i16)) as u8,
+        y: ((coord.y as i16 + direction.to_heading().1 as i16).rem_euclid(bounds.y as i16)) as u8,
     }
 }
-impl Sub<Direction> for Coordinate {
-    type Output = Self;
-
-    fn sub(self, direction: Direction) -> Self {
-        Self {
-            // i16 because i8 has half the abs value range
-            x: (self.x as i16 - direction.to_heading().0 as i16) as u8,
-            y: (self.y as i16 - direction.to_heading().1 as i16) as u8,
-        }
-    }
+fn sub_coord_dir_in_bounds(
+    coord: Coordinate,
+    direction: Direction,
+    bounds: Coordinate,
+) -> Coordinate {
+    add_coord_dir_in_bounds(coord, direction.opposite(), bounds)
 }
 
 #[derive(Debug)]
@@ -82,7 +95,7 @@ pub struct Game {
 impl Game {
     pub fn new() -> Self {
         let game_settings = GameSettings {
-            bounds: Coordinate { x: 50, y: 50 },
+            bounds: Coordinate { x: 60, y: 33 },
             natter_init_length: 4,
             grid_size: 32,
         };
@@ -97,23 +110,29 @@ impl Game {
         for i in 0..res.game_settings.natter_init_length {
             let prev = &res.game_state.natter[i];
             res.game_state.natter.push_back(Segment {
-                coord: prev.coord.clone() - res.game_state.direction.clone(),
+                coord: sub_coord_dir_in_bounds(
+                    prev.coord.clone(),
+                    res.game_state.direction.clone(),
+                    res.game_settings.bounds.clone(),
+                ),
             });
         }
         res
     }
     pub fn do_step(&mut self) {
+        // TODO dont allows left to right and up and down
         // Add segment in movement direction (heading)
         self.game_state.natter.push_front(Segment {
-            coord: (self
-                .game_state
-                .natter
-                .front()
-                .expect("Natter is empty.")
-                .coord
-                .clone()
-                + self.game_state.direction.clone())
-                % self.game_settings.bounds.clone(),
+            coord: add_coord_dir_in_bounds(
+                self.game_state
+                    .natter
+                    .front()
+                    .expect("Natter is empty.")
+                    .coord
+                    .clone(),
+                self.game_state.direction.clone(),
+                self.game_settings.bounds.clone(),
+            ),
         });
         // Natter eats
         if self
@@ -146,8 +165,8 @@ impl Game {
         // Render apple
         all_px.append(&mut paint_asset(
             (
-                (self.game_state.apple.coord.x * self.game_settings.grid_size) as u32,
-                (self.game_state.apple.coord.y * self.game_settings.grid_size) as u32,
+                (self.game_state.apple.coord.x as u32 * self.game_settings.grid_size as u32),
+                (self.game_state.apple.coord.y as u32 * self.game_settings.grid_size as u32),
             ),
             "apple.png",
         ));
@@ -155,8 +174,8 @@ impl Game {
         for segment in self.game_state.natter.iter().rev() {
             all_px.append(&mut paint_rect(
                 (
-                    (segment.coord.x * self.game_settings.grid_size) as u32,
-                    (segment.coord.y * self.game_settings.grid_size) as u32,
+                    (segment.coord.x as u32 * self.game_settings.grid_size as u32),
+                    (segment.coord.y as u32 * self.game_settings.grid_size as u32),
                 ),
                 self.game_settings.grid_size as u32,
                 self.game_settings.grid_size as u32,
@@ -198,8 +217,6 @@ impl Direction {
         }
     }
 }
-
-#[derive(Debug)]
 pub struct GameSettings {
     pub bounds: Coordinate,
     natter_init_length: usize,
