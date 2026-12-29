@@ -38,28 +38,11 @@ impl Add<Heading> for Coordinate {
         }
     }
 }
-// impl Add for Coordinate {
-//     type Output = Self;
 
-//     fn add(self, other: Self) -> Self {
-//         Self {
-//             x: self.x + other.x,
-//             y: self.y + other.y,
-//         }
-//     }
-// }
-
-// impl AddAssign for Coordinate {
-//     fn add_assign(&mut self, other: Self) {
-//         self.x += other.x;
-//         self.y += other.y;
-//     }
-// }
-
-struct GameState {
+pub struct GameState {
     natter: VecDeque<Segment>,
     apple: Apple,
-    heading: Heading,
+    pub direction: Direction,
 }
 
 impl GameState {
@@ -69,7 +52,7 @@ impl GameState {
             apple: Apple {
                 coord: get_ran_pos(game_settings, 1),
             },
-            heading: get_ran_heading(),
+            direction: get_ran_direction(),
         }
     }
 }
@@ -99,14 +82,18 @@ impl Game {
             res.game_state.natter.push_back(Segment {
                 coord: Coordinate {
                     // use signum in case of heading with absolute value different than 1 or 0
-                    x: (prev.coord.x as i16 - res.game_state.heading.x.signum() as i16) as u8,
-                    y: (prev.coord.y as i16 - res.game_state.heading.y.signum() as i16) as u8,
+                    x: (prev.coord.x as i16
+                        - Heading::from_dir(&res.game_state.direction).x.signum() as i16)
+                        as u8,
+                    y: (prev.coord.y as i16
+                        - Heading::from_dir(&res.game_state.direction).y.signum() as i16)
+                        as u8,
                 },
             });
         }
         res
     }
-    fn do_step(&mut self) {
+    pub fn do_step(&mut self) {
         // TODO handle headings with abs>1
 
         // Add segment in movement direction (heading)
@@ -118,7 +105,7 @@ impl Game {
                 .expect("Natter is empty.")
                 .coord
                 .clone()
-                + self.game_state.heading.clone())
+                + Heading::from_dir(&self.game_state.direction))
                 % self.game_settings.bounds.clone(),
         });
         // Natter eats
@@ -138,7 +125,7 @@ impl Game {
             self.game_state.natter.pop_back();
         }
     }
-    fn render(&self) -> Vec<Pixel> {
+    pub fn render(&self) -> Vec<Pixel> {
         let mut all_px: Vec<Pixel> = Vec::new();
 
         // Render apple
@@ -150,7 +137,7 @@ impl Game {
             "apple.png",
         ));
 
-        for segment in self.game_state.natter.iter() {
+        for segment in self.game_state.natter.iter().rev() {
             all_px.append(&mut paint_rect(
                 (segment.coord.x as u32, segment.coord.y as u32),
                 self.game_settings.grid_size as u32,
@@ -171,7 +158,7 @@ enum Direction {
 
 impl Default for Direction {
     fn default() -> Self {
-        Direction::RIGHT
+        Direction::LEFT
     }
 }
 
@@ -182,25 +169,13 @@ struct Heading {
 }
 
 impl Heading {
-    fn set_from_dir(&mut self, direction: Direction) {
-        // Coordinate origin is upper left TODO
+    fn from_dir(direction: &Direction) -> Self {
+        // Coordinate origin is upper left
         match direction {
-            Direction::LEFT => {
-                self.x = -1;
-                self.y = 0;
-            }
-            Direction::RIGHT => {
-                self.x = 1;
-                self.y = 0;
-            }
-            Direction::UP => {
-                self.x = 0;
-                self.y = -1;
-            }
-            Direction::DOWN => {
-                self.x = 0;
-                self.y = 1;
-            }
+            Direction::LEFT => Self { x: -1, y: 0 },
+            Direction::RIGHT => Self { x: 1, y: 0 },
+            Direction::DOWN => Self { x: 0, y: 1 },
+            Direction::UP => Self { x: 0, y: -1 },
         }
     }
 }
@@ -219,14 +194,12 @@ fn get_ran_pos(game_settings: &GameSettings, divider: u8) -> Coordinate {
         y: rng().random_range(0..(game_settings.bounds.y / divider) as u8) as u8,
     }
 }
-fn get_ran_heading() -> Heading {
-    let mut rng = rand::rng();
-    let mut heading = Heading { x: 0, y: 0 };
-    heading.set_from_dir(match rng.random_range(0..4) {
+
+fn get_ran_direction() -> Direction {
+    match rng().random_range(0..4) {
         0 => Direction::UP,
         1 => Direction::DOWN,
         2 => Direction::LEFT,
         _ => Direction::RIGHT,
-    });
-    heading
+    }
 }
