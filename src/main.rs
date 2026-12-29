@@ -15,14 +15,14 @@ fn main() {
 
     let termination_flag_clone = termination_flag.clone();
     ctrlc::set_handler(move || {
-        if is_raw_mode_enabled().unwrap() {
-            disable_raw_mode().unwrap();
+        if is_raw_mode_enabled().expect("Failed to detect if raw mode is enabled") {
+            disable_raw_mode().expect("Failed to disable raw mode");
         }
         termination_flag_clone.store(true, std::sync::atomic::Ordering::SeqCst);
     })
     .expect("Failed to set ctrl-c handler");
 
-    enable_raw_mode().unwrap();
+    enable_raw_mode().expect("Failed to enable raw mode");
 
     let old_buffer = make_buffer(&paint_rect(
         (161 + SCREEN_OFFSET.0, 161 + SCREEN_OFFSET.1),
@@ -67,7 +67,7 @@ fn main() {
             .into_boxed_slice();
 
             {
-                *buffer.write().unwrap() = Arc::new(new_buffer);
+                *buffer.write().expect("Pixel buffer is poisoned on write") = Arc::new(new_buffer);
             }
             std::thread::sleep(std::time::Duration::from_millis(10));
         }

@@ -22,7 +22,14 @@ pub fn last_key_channel(termination_flag: Arc<AtomicBool>) -> Receiver<KeyPress>
             }
             let mut stdin = std::io::stdin();
             let mut buf = [0u8];
-            let read_byte = stdin.read(&mut buf).unwrap();
+            let read_byte = {
+                let res = stdin.read(&mut buf);
+                if let Ok(read_bytes) = res {
+                    read_bytes
+                } else {
+                    return;
+                }
+            };
             if read_byte == 0 {
                 println!("Last key thread terminating. Received: {:?}\r", &buf);
             }

@@ -55,7 +55,7 @@ pub fn send_pixels(
             println!("Thread connected\r");
 
             loop {
-                let pixel_content = { pixels.read().unwrap().clone() };
+                let pixel_content = { pixels.read().expect("Pixel buffer lock poisoned").clone() };
                 if let Err(e) = socket.write_all(pixel_content.as_ref()) {}
                 if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {
                     return;
