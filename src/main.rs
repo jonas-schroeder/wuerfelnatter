@@ -72,6 +72,7 @@ fn main() {
                 };
                 game.do_step();
             }
+            println!("{:?}", &game.render());
             let new_buffer =
                 make_buffer(&game.render().into_boxed_slice(), SCREEN_OFFSET).into_boxed_slice();
 

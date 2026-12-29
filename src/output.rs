@@ -47,6 +47,7 @@ pub fn paint_asset(offset: (u32, u32), filename: &str) -> Vec<Pixel> {
     res
 }
 
+#[derive(Debug)]
 pub struct Pixel {
     pub x_pos: u32,
     pub y_pos: u32,

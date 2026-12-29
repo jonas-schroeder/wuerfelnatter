@@ -4,17 +4,19 @@ use rand::{self, RngExt, rng};
 use std::collections::VecDeque;
 use std::ops::{Add, Rem, Sub};
 //TODO s segment and apple the same?
+#[derive(Debug)]
 struct Segment {
     coord: Coordinate,
 }
 
+#[derive(Debug)]
 struct Apple {
     //Add asset path?
     coord: Coordinate,
 }
 
 // TODO remove heading and voerwrite add traits
-#[derive(Clone, Add, Eq, PartialEq, AddAssign)]
+#[derive(Debug, Clone, Add, Eq, PartialEq, AddAssign)]
 struct Coordinate {
     x: u8,
     y: u8,
@@ -52,6 +54,7 @@ impl Sub<Direction> for Coordinate {
     }
 }
 
+#[derive(Debug)]
 pub struct GameState {
     natter: VecDeque<Segment>,
     apple: Apple,
@@ -70,13 +73,13 @@ impl GameState {
     }
 }
 
-struct Game {
-    game_state: GameState,
-    game_settings: GameSettings,
+pub struct Game {
+    pub game_state: GameState,
+    pub game_settings: GameSettings,
 }
 
 impl Game {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let game_settings = GameSettings {
             bounds: Coordinate { x: 10, y: 10 },
             natter_init_length: 4,
@@ -151,8 +154,8 @@ impl Game {
         all_px
     }
 }
-#[derive(Clone)]
-enum Direction {
+#[derive(Clone, Debug)]
+pub enum Direction {
     LEFT,
     RIGHT,
     UP,
@@ -176,10 +179,10 @@ impl Direction {
     }
 }
 
-struct GameSettings {
+pub struct GameSettings {
     bounds: Coordinate,
     natter_init_length: usize,
-    grid_size: u8,
+    pub grid_size: u8,
 }
 
 // TODO into game
