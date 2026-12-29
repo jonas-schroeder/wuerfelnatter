@@ -145,7 +145,10 @@ impl Game {
 
         for segment in self.game_state.natter.iter().rev() {
             all_px.append(&mut paint_rect(
-                (segment.coord.x as u32, segment.coord.y as u32),
+                (
+                    (segment.coord.x * self.game_settings.grid_size) as u32,
+                    (segment.coord.y * self.game_settings.grid_size) as u32,
+                ),
                 self.game_settings.grid_size as u32,
                 self.game_settings.grid_size as u32,
                 0xACAB,
