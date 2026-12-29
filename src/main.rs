@@ -40,7 +40,7 @@ fn main() {
         let key_receiver = last_key_channel(termination_flag.clone());
 
         let buffer_clone = buffer.clone();
-        s.spawn(move || send_pixels(buffer_clone, 5, termination_flag_clone.clone()));
+        s.spawn(move || send_pixels(buffer_clone, 50, termination_flag_clone.clone()));
 
         loop {
             if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {
