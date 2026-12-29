@@ -179,7 +179,7 @@ impl Game {
                 ),
                 self.game_settings.grid_size as u32,
                 self.game_settings.grid_size as u32,
-                0xACAB,
+                0xF10DF2,
             ));
         }
         all_px
