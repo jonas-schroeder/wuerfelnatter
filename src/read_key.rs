@@ -1,23 +1,30 @@
 use std::io::Read;
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::mpsc::{self, Receiver};
 
+#[derive(Debug)]
 pub enum KeyPress {
     Up,
     Down,
     Left,
     Right,
+    Exit,
 }
 
-pub fn last_key_channel() -> Receiver<KeyPress> {
+pub fn last_key_channel(termination_flag: Arc<AtomicBool>) -> Receiver<KeyPress> {
     let (sender, receiver) = mpsc::channel();
 
     std::thread::spawn(move || {
         loop {
+            if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {
+                return;
+            }
             let mut stdin = std::io::stdin();
             let mut buf = [0u8];
             let read_byte = stdin.read(&mut buf).unwrap();
             if read_byte == 0 {
-                println!("Last key thread terminating. Received: {:?}", &buf);
+                println!("Last key thread terminating. Received: {:?}\r", &buf);
             }
 
             let new_key = match buf[0] {
@@ -25,12 +32,15 @@ pub fn last_key_channel() -> Receiver<KeyPress> {
                 b'j' => KeyPress::Down,
                 b'k' => KeyPress::Up,
                 b'l' => KeyPress::Right,
+                b'q' => KeyPress::Exit,
                 _ => {
                     continue;
                 }
             };
 
-            sender.send(new_key).unwrap();
+            if sender.send(new_key).is_err() {
+                return;
+            }
         }
     });
 
