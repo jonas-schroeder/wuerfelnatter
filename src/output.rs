@@ -55,6 +55,7 @@ pub fn send_pixels(pixels: Arc<RwLock<Arc<Box<[u8]>>>>, num_threads: usize) {
                     break socket;
                 }
             };
+            println!("Thread connected");
 
             loop {
                 let pixel_content = { pixels.read().unwrap().clone() };
