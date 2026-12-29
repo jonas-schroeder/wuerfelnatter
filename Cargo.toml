@@ -6,4 +6,6 @@ edition = "2024"
 [dependencies]
 crossterm = "0.29.0"
 ctrlc = "3.5.4"
+derive_more = {version="2.1.1",features = ["add_assign", "add" ]} 
+image = "0.25.10"
 rand = "0.10.5"
