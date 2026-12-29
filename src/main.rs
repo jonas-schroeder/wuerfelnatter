@@ -50,10 +50,10 @@ fn main() {
                 println!("{:?}\r", key);
                 use natter::Direction;
                 match key {
-                    KeyPress::Up => game.game_state.direction = Direction::UP,
-                    KeyPress::Down => game.game_state.direction = Direction::DOWN,
-                    KeyPress::Left => game.game_state.direction = Direction::LEFT,
-                    KeyPress::Right => game.game_state.direction = Direction::RIGHT,
+                    KeyPress::Up => game.update_dir(Direction::UP),
+                    KeyPress::Down => game.update_dir(Direction::DOWN),
+                    KeyPress::Left => game.update_dir(Direction::LEFT),
+                    KeyPress::Right => game.update_dir(Direction::RIGHT),
                     KeyPress::ScaleUp => {
                         let new_scaling = game.game_settings.grid_size as u16 + 1;
                         if new_scaling <= 255 {
