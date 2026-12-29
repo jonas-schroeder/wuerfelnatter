@@ -5,21 +5,21 @@ use std::collections::VecDeque;
 use std::ops::{Add, Rem, Sub};
 //TODO s segment and apple the same?
 #[derive(Debug)]
-struct Segment {
-    coord: Coordinate,
+pub struct Segment {
+    pub coord: Coordinate,
 }
 
 #[derive(Debug)]
-struct Apple {
+pub struct Apple {
     //Add asset path?
-    coord: Coordinate,
+    pub coord: Coordinate,
 }
 
 // TODO remove heading and voerwrite add traits
 #[derive(Debug, Clone, Add, Eq, PartialEq, AddAssign)]
-struct Coordinate {
-    x: u8,
-    y: u8,
+pub struct Coordinate {
+    pub x: u8,
+    pub y: u8,
 }
 impl Rem for Coordinate {
     type Output = Self;
@@ -56,8 +56,8 @@ impl Sub<Direction> for Coordinate {
 
 #[derive(Debug)]
 pub struct GameState {
-    natter: VecDeque<Segment>,
-    apple: Apple,
+    pub natter: VecDeque<Segment>,
+    pub apple: Apple,
     pub direction: Direction,
 }
 
@@ -73,6 +73,7 @@ impl GameState {
     }
 }
 
+#[derive(Debug)]
 pub struct Game {
     pub game_state: GameState,
     pub game_settings: GameSettings,
@@ -81,7 +82,7 @@ pub struct Game {
 impl Game {
     pub fn new() -> Self {
         let game_settings = GameSettings {
-            bounds: Coordinate { x: 10, y: 10 },
+            bounds: Coordinate { x: 50, y: 50 },
             natter_init_length: 4,
             grid_size: 32,
         };
@@ -198,8 +199,9 @@ impl Direction {
     }
 }
 
+#[derive(Debug)]
 pub struct GameSettings {
-    bounds: Coordinate,
+    pub bounds: Coordinate,
     natter_init_length: usize,
     pub grid_size: u8,
 }

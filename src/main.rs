@@ -1,6 +1,7 @@
 mod natter;
 mod output;
 mod read_key;
+mod terminal_render;
 
 use std::{
     sync::{Arc, RwLock, atomic::AtomicBool},
@@ -10,9 +11,10 @@ use std::{
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
 use output::{make_buffer, paint_rect, send_pixels};
 use read_key::{KeyPress, last_key_channel};
+use terminal_render::render_game;
 
 const SCREEN_OFFSET: (u32, u32) = (5760, 0);
-const TICK_INTERVAL: Duration = Duration::from_millis(1000);
+const TICK_INTERVAL: Duration = Duration::from_millis(200);
 
 fn main() {
     let termination_flag = Arc::new(AtomicBool::new(false));
@@ -72,7 +74,7 @@ fn main() {
                 };
             }
             game.do_step();
-            println!("{:?}\r", &game.game_state);
+            render_game(&game);
             let new_buffer =
                 make_buffer(&game.render().into_boxed_slice(), SCREEN_OFFSET).into_boxed_slice();
 
