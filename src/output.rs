@@ -38,8 +38,8 @@ pub fn paint_asset(offset: (u32, u32), filename: &str) -> Vec<Pixel> {
         }
 
         res.push(Pixel {
-            x_pos: offset.0 + x,
-            y_pos: offset.1 + y,
+            x_pos: offset.0 + x - 16,
+            y_pos: offset.1 + y - 16,
             rgb: ((r as u32) << 16) | ((g as u32) << 8) | (b as u32),
         });
     }
