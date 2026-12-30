@@ -3,6 +3,5 @@
 
 ## TODO:
 
-- [x] congestion control: bbr
-- [ ] tastatur
 - [ ] multi client
+- [ ] change color regularly  for visibility
