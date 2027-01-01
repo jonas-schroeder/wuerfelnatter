@@ -1,3 +1,4 @@
+mod coordinates;
 mod natter;
 mod output;
 mod read_key;
@@ -14,7 +15,7 @@ use read_key::{KeyPress, last_key_channel};
 use terminal_render::render_game;
 
 const SCREEN_OFFSET: (u32, u32) = (5760, 0);
-const TICK_INTERVAL: Duration = Duration::from_millis(200);
+const TICK_INTERVAL: Duration = Duration::from_millis(1000);
 
 fn main() {
     let termination_flag = Arc::new(AtomicBool::new(false));
@@ -40,7 +41,7 @@ fn main() {
         let key_receiver = last_key_channel(termination_flag.clone());
 
         let buffer_clone = buffer.clone();
-        s.spawn(move || send_pixels(buffer_clone, 50, termination_flag_clone.clone()));
+        s.spawn(move || send_pixels(buffer_clone, 200, termination_flag_clone.clone()));
 
         loop {
             if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {

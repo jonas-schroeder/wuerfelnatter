@@ -1,8 +1,7 @@
+use crate::coordinates::Coordinate;
 use crate::output::{Pixel, paint_asset, paint_rect};
-use derive_more::{Add, AddAssign};
 use rand::{self, RngExt, rng};
 use std::collections::VecDeque;
-use std::ops::{Add, Rem, Sub};
 //TODO s segment and apple the same?
 #[derive(Debug)]
 pub struct Segment {
@@ -13,58 +12,6 @@ pub struct Segment {
 pub struct Apple {
     //Add asset path?
     pub coord: Coordinate,
-}
-
-// TODO remove heading and voerwrite add traits
-#[derive(Debug, Clone, Add, Eq, PartialEq)]
-pub struct Coordinate {
-    pub x: u8,
-    pub y: u8,
-}
-impl Rem for Coordinate {
-    type Output = Self;
-
-    fn rem(self, other: Self) -> Self {
-        Self {
-            x: self.x % other.x,
-            y: self.y % other.y,
-        }
-    }
-}
-// impl Coordinate {
-//     fn add_in_bounds(self, other: Self, bounds: Coordinate) -> Self {
-//         (self + other) % bounds
-//     }
-
-// impl Add<Direction> for Coordinate {
-//     type Output = Self;
-
-//     fn add(self, direction: Direction) -> Self {
-//         Self {
-//             // i16 because i8 has half the abs value range
-//             x: (self.x as i16 + direction.to_heading().0 as i16) as u8,
-//             y: (self.y as i16 + direction.to_heading().1 as i16) as u8,
-//         }
-//     }
-// }
-
-fn add_coord_dir_in_bounds(
-    coord: Coordinate,
-    direction: Direction,
-    bounds: Coordinate,
-) -> Coordinate {
-    Coordinate {
-        // i16 because i8 has half the abs value range
-        x: ((coord.x as i16 + direction.to_heading().0 as i16).rem_euclid(bounds.x as i16)) as u8,
-        y: ((coord.y as i16 + direction.to_heading().1 as i16).rem_euclid(bounds.y as i16)) as u8,
-    }
-}
-fn sub_coord_dir_in_bounds(
-    coord: Coordinate,
-    direction: Direction,
-    bounds: Coordinate,
-) -> Coordinate {
-    add_coord_dir_in_bounds(coord, direction.opposite(), bounds)
 }
 
 #[derive(Debug)]
@@ -240,4 +187,22 @@ fn get_ran_direction() -> Direction {
         2 => Direction::LEFT,
         _ => Direction::RIGHT,
     }
+}
+fn add_coord_dir_in_bounds(
+    coord: Coordinate,
+    direction: Direction,
+    bounds: Coordinate,
+) -> Coordinate {
+    Coordinate {
+        // i16 because i8 has half the abs value range
+        x: ((coord.x as i16 + direction.to_heading().0 as i16).rem_euclid(bounds.x as i16)) as u8,
+        y: ((coord.y as i16 + direction.to_heading().1 as i16).rem_euclid(bounds.y as i16)) as u8,
+    }
+}
+fn sub_coord_dir_in_bounds(
+    coord: Coordinate,
+    direction: Direction,
+    bounds: Coordinate,
+) -> Coordinate {
+    add_coord_dir_in_bounds(coord, direction.opposite(), bounds)
 }
