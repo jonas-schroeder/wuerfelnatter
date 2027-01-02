@@ -1,8 +1,9 @@
-use derive_more::Add;
+use derive_more::{Add, From};
+use serde::Deserialize;
 use std::ops::Rem;
 
 // TODO remove heading and voerwrite add traits
-#[derive(Debug, Clone, Add, Eq, PartialEq)]
+#[derive(Debug, Clone, Add, Eq, PartialEq, Deserialize)]
 pub struct Coordinate {
     pub x: u8,
     pub y: u8,

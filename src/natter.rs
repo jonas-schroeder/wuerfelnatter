@@ -1,7 +1,9 @@
 use crate::coordinates::Coordinate;
 use crate::output::{Pixel, paint_asset, paint_rect};
+use crate::settings::GameSettings;
 use rand::{self, RngExt, rng};
 use std::collections::VecDeque;
+
 //TODO s segment and apple the same?
 #[derive(Debug)]
 pub struct Segment {
@@ -40,12 +42,7 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn new() -> Self {
-        let game_settings = GameSettings {
-            bounds: Coordinate { x: 60, y: 33 },
-            natter_init_length: 4,
-            grid_size: 32,
-        };
+    pub fn new(game_settings: GameSettings) -> Self {
         let game_state = GameState::new(&game_settings);
         let mut res = Self {
             game_settings: game_settings,
@@ -116,6 +113,7 @@ impl Game {
                 (self.game_state.apple.coord.y as u32 * self.game_settings.grid_size as u32),
             ),
             "apple.png",
+            self.game_settings.grid_size,
         ));
 
         for segment in self.game_state.natter.iter().rev() {
@@ -140,12 +138,6 @@ pub enum Direction {
     DOWN,
 }
 
-impl Default for Direction {
-    fn default() -> Self {
-        Direction::LEFT
-    }
-}
-
 impl Direction {
     fn to_heading(&self) -> (i8, i8) {
         match self {
@@ -163,12 +155,6 @@ impl Direction {
             Self::DOWN => Self::UP,
         }
     }
-}
-#[derive(Debug)]
-pub struct GameSettings {
-    pub bounds: Coordinate,
-    natter_init_length: usize,
-    pub grid_size: u8,
 }
 
 // TODO into game

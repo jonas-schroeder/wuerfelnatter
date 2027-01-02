@@ -2,22 +2,23 @@ mod coordinates;
 mod natter;
 mod output;
 mod read_key;
+mod settings;
 mod terminal_render;
-
-use std::{
-    sync::{Arc, RwLock, atomic::AtomicBool},
-    time::Duration,
-};
 
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
 use output::{make_buffer, paint_rect, send_pixels};
 use read_key::{KeyPress, last_key_channel};
+use settings::Settings;
+use std::{
+    sync::{Arc, RwLock, atomic::AtomicBool},
+    time::Duration,
+};
 use terminal_render::render_game;
 
-const SCREEN_OFFSET: (u32, u32) = (5760, 0);
-const TICK_INTERVAL: Duration = Duration::from_millis(1000);
-
 fn main() {
+    //Load settings
+    let settings = Settings::load("settings.toml");
+
     let termination_flag = Arc::new(AtomicBool::new(false));
 
     let termination_flag_clone = termination_flag.clone();
@@ -31,11 +32,15 @@ fn main() {
 
     enable_raw_mode().expect("Failed to enable raw mode");
 
-    let old_buffer =
-        make_buffer(&paint_rect((161, 161), 161, 161, 0xACAB), SCREEN_OFFSET).into_boxed_slice();
+    // TODO remove this
+    let old_buffer = make_buffer(
+        &paint_rect((161, 161), 161, 161, 0xACAB),
+        settings.screen_offset,
+    )
+    .into_boxed_slice();
     let buffer = Arc::new(RwLock::new(Arc::new(old_buffer)));
 
-    let mut game = natter::Game::new();
+    let mut game = natter::Game::new(settings.game_settings);
     let termination_flag_clone = termination_flag.clone();
     std::thread::scope(move |s| {
         let key_receiver = last_key_channel(termination_flag.clone());
@@ -76,13 +81,13 @@ fn main() {
             }
             game.do_step();
             render_game(&game);
-            let new_buffer =
-                make_buffer(&game.render().into_boxed_slice(), SCREEN_OFFSET).into_boxed_slice();
+            let new_buffer = make_buffer(&game.render().into_boxed_slice(), settings.screen_offset)
+                .into_boxed_slice();
 
             {
                 *buffer.write().expect("Pixel buffer is poisoned on write") = Arc::new(new_buffer);
             }
-            std::thread::sleep(TICK_INTERVAL);
+            std::thread::sleep(Duration::from_secs_f32(1f32 / settings.refresh_rate as f32));
         }
     });
 }
