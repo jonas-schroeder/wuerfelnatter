@@ -1,7 +1,10 @@
+pixelflut_address = "localhost:1234"
 screen_offset = [0, 0]
+screen_size = [1280, 720]
 refresh_rate = 4
 
 [game]
 natter_init_length = 4
 grid_size = 32
 bounds = [60, 40]
+enable_collision = true

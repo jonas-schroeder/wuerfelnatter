@@ -46,12 +46,21 @@ fn main() {
         let key_receiver = last_key_channel(termination_flag.clone());
 
         let buffer_clone = buffer.clone();
-        s.spawn(move || send_pixels(buffer_clone, 200, termination_flag_clone.clone()));
+        s.spawn(move || {
+            send_pixels(
+                buffer_clone,
+                1,
+                termination_flag_clone.clone(),
+                &settings.pixelflut_address,
+            )
+        });
 
         loop {
             if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {
                 break;
             }
+            // TODO Fix that the natter can turn on itself on fast key press
+            // TODO in general fix key polling freq vs game refresh rate
             while let Ok(key) = key_receiver.try_recv() {
                 println!("{:?}\r", key);
                 use natter::Direction;

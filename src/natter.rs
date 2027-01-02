@@ -102,17 +102,17 @@ impl Game {
 
         self.game_state.direction = new_dir;
     }
-    // TODO snake collisio check
+    // TODO snake collision check
     pub fn render(&self) -> Vec<Pixel> {
         let mut all_px: Vec<Pixel> = Vec::new();
 
         // Render apple
         all_px.append(&mut paint_asset(
+            "apple.png",
             (
                 (self.game_state.apple.coord.x as u32 * self.game_settings.grid_size as u32),
                 (self.game_state.apple.coord.y as u32 * self.game_settings.grid_size as u32),
             ),
-            "apple.png",
             self.game_settings.grid_size,
         ));
 
