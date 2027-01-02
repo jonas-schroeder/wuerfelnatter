@@ -1,11 +1,14 @@
+use image::imageops::{self, FilterType};
 use std::{
-    io::{Read, Write},
+    io::Write,
     net, path,
     sync::{Arc, RwLock, atomic::AtomicBool},
 };
 
-const COMMAND_LENGTH: usize = "PX 9999 9999 ffaabb\n".len();
+use crate::coordinates::Coordinate;
 
+const COMMAND_LENGTH: usize = "PX 9999 9999 ffaabb\n".len();
+// TODO prevent rendering to pixels outside of the screen size?
 pub fn paint_rect(offset: (u32, u32), width: u32, height: u32, color: u32) -> Vec<Pixel> {
     let mut res = Vec::with_capacity((width * height) as usize);
 
@@ -20,15 +23,23 @@ pub fn paint_rect(offset: (u32, u32), width: u32, height: u32, color: u32) -> Ve
     }
     res
 }
-pub fn paint_asset(offset: (u32, u32), filename: &str) -> Vec<Pixel> {
+pub fn paint_asset(filename: &str, offset: (u32, u32), grid_size: u8) -> Vec<Pixel> {
     let path = path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("assets")
         .join(filename);
 
+    // TODO use the more efficient rgb
     let img = image::open(path).expect("Failed to load image").to_rgba8();
 
-    let mut res = Vec::with_capacity((img.width() * img.height()) as usize);
+    // Use filter type nearest as it should be the fastest
+    let img = imageops::resize(
+        &img,
+        grid_size as u32,
+        grid_size as u32,
+        FilterType::Nearest,
+    );
 
+    let mut res = Vec::with_capacity((img.width() * img.height()) as usize);
     for (x, y, pixel) in img.enumerate_pixels() {
         let [r, g, b, a] = pixel.0;
 
@@ -38,8 +49,10 @@ pub fn paint_asset(offset: (u32, u32), filename: &str) -> Vec<Pixel> {
         }
 
         res.push(Pixel {
-            x_pos: offset.0 + x - 16,
-            y_pos: offset.1 + y - 16,
+            // TODO do not hardcode?
+            // TODO add scaling options depending on the width
+            x_pos: offset.0 + x,
+            y_pos: offset.1 + y,
             rgb: ((r as u32) << 16) | ((g as u32) << 8) | (b as u32),
         });
     }
@@ -76,11 +89,12 @@ pub fn send_pixels(
     pixels: Arc<RwLock<Arc<Box<[u8]>>>>,
     num_threads: usize,
     termination_flag: Arc<AtomicBool>,
+    pixelflut_address: &str,
 ) {
     let work = || {
         loop {
             let mut socket = loop {
-                if let Ok(socket) = net::TcpStream::connect("flood.c3pixelflut.de:1337") {
+                if let Ok(socket) = net::TcpStream::connect(pixelflut_address) {
                     break socket;
                 }
                 if termination_flag.load(std::sync::atomic::Ordering::SeqCst) {
